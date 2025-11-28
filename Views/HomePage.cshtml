@@ -1,0 +1,245 @@
+﻿@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Cms.Core.Models
+@using Umbraco.Cms.Web.Common.PublishedModels;
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage<HomePage>
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    // Hero Section
+    var heroTitle = Model.Value<string>("heroTitle") ?? "";
+    var heroText = Model.Value<string>("heroText") ?? "";
+    var heroLink = Model.Value<Link>("heroLink");
+    var heroImage = Model.Value<IPublishedContent>("heroBgimage");
+    var heroBgUrl = heroImage?.Url() ?? "";
+    
+    // Block List
+    var blockList = Model.Value<BlockListModel>("blockList");
+}
+
+@* Hero Section *@
+<section class="hero" style="background-image: url('@heroBgUrl');">
+    <div class="container">
+        <div class="hero-text">
+            <h1>@Html.Raw(heroTitle)</h1>
+            @Html.Raw(heroText)
+            @if (heroLink != null)
+            {
+                <a href="@heroLink.Url" class="btn btn-primary">@heroLink.Name</a>
+            }
+        </div>
+    </div>
+</section>
+
+@* Block List Content *@
+@if (blockList != null && blockList.Any())
+{
+    foreach (var block in blockList)
+    {
+        var content = block.Content;
+        
+        @* About Section *@
+        if (content.ContentType.Alias == "aboutSectionElement")
+        {
+            var heading = content.Value<string>("heading") ?? "";
+            var quote = content.Value<string>("quote") ?? "";
+            var textContent = content.Value<string>("textContent") ?? "";
+            var image = content.Value<IPublishedContent>("image");
+            var imageUrl = image?.Url() ?? "";
+            var signatureText = content.Value<string>("signatureText") ?? "";
+            var signatureImage = content.Value<IPublishedContent>("signatureImage");
+            var signatureImageUrl = signatureImage?.Url() ?? "";
+            
+            // Look ahead to see if the next block is a form
+            var currentIndex = blockList.IndexOf(block);
+            var nextBlock = currentIndex + 1 < blockList.Count() ? blockList.ElementAt(currentIndex + 1) : null;
+            var hasFormNext = nextBlock?.Content.ContentType.Alias == "formSectionElement";
+            
+            <section class="experience-section">
+                <div class="container">
+                    <div class="experience-content">
+                        <p class="about-label">@(content.Value<string>("label")?.ToUpper() ?? "ABOUT US")</p>
+                        <h2>@heading</h2>
+                        @if (!string.IsNullOrEmpty(quote))
+                        {
+                            <p class="quote-text">@quote</p>
+                        }
+                        <p>@Html.Raw(textContent)</p>
+                        @if (!string.IsNullOrEmpty(signatureImageUrl))
+                        {
+                            <img src="@signatureImageUrl" alt="Signature" class="signature-img" />
+                        }
+                        @if (!string.IsNullOrEmpty(signatureText))
+                        {
+                            <p><strong>@signatureText</strong></p>
+                        }
+                    </div>
+                    
+                    @* Render form here if it's the next block *@
+                    @if (hasFormNext && nextBlock != null)
+                    {
+                        var formContent = nextBlock.Content;
+                        var formTitle = formContent.Value<string>("formTitle") ?? "";
+                        var formSubtitle = formContent.Value<string>("formSubtitle") ?? "";
+                        var formText = formContent.Value<string>("formText") ?? "";
+                        
+                        <div class="callback-form">
+                            @if (!string.IsNullOrEmpty(formTitle))
+                            {
+                                <h3>@formTitle</h3>
+                            }
+                            @if (!string.IsNullOrEmpty(formSubtitle))
+                            {
+                                <h4>@formSubtitle</h4>
+                            }
+                            @if (!string.IsNullOrEmpty(formText))
+                            {
+                                <p>@formText</p>
+                            }
+                            <form>
+                                <input type="text" placeholder="Name" />
+                                <input type="email" placeholder="Email address" />
+                                <input type="tel" placeholder="Phone" />
+                                <select>
+                                    <option>Financial consulting</option>
+                                </select>
+                                <button type="submit">Submit</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+        
+        @* Skip Form Section if already rendered with About *@
+        if (content.ContentType.Alias == "formSectionElement")
+        {
+            var currentIndex = blockList.IndexOf(block);
+            var previousBlock = currentIndex > 0 ? blockList.ElementAt(currentIndex - 1) : null;
+            
+            // Skip rendering - it was already shown inside About Section
+            if (previousBlock?.Content.ContentType.Alias == "aboutSectionElement")
+            {
+                // Do nothing - form already rendered
+            }
+        }
+        
+        @* Services Grid Section *@
+        if (content.ContentType.Alias == "servicesGridSectionElement")
+        {
+            var heading = content.Value<string>("heading") ?? "";
+            var subHeading = content.Value<string>("subHeading") ?? "";
+            var services = content.Value<BlockListModel>("services");
+            
+            <section class="services-section">
+                <div class="container">
+                    <div class="section-header">
+                        <h2>@heading</h2>
+                        <p>@subHeading</p>
+                    </div>
+
+                    <div class="services-grid">
+                        @if (services != null && services.Any())
+                        {
+                            foreach (var serviceBlock in services)
+                            {
+                                var service = serviceBlock.Content;
+                                var serviceTitle = service.Value<string>("serviceTitle") ?? "";
+                                var serviceDescription = service.Value<string>("serviceDescription") ?? "";
+                                var serviceImage = service.Value<IPublishedContent>("serviceImage");
+                                var serviceImageUrl = serviceImage?.Url() ?? "";
+                                var serviceLink = service.Value<Link>("serviceLink");
+                                
+                                <div class="service-card">
+                                    @if (!string.IsNullOrEmpty(serviceImageUrl))
+                                    {
+                                        <img src="@serviceImageUrl" alt="@serviceTitle" />
+                                    }
+                                    <h3>@serviceTitle</h3>
+                                    <p>@serviceDescription</p>
+                                    @if (serviceLink != null && !string.IsNullOrEmpty(serviceLink.Url))
+                                    {
+                                        <a href="@serviceLink.Url">@serviceLink.Name</a>
+                                    }
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+        
+      @* Stats Section *@
+if (content.ContentType.Alias == "statsSectionElement")
+{
+    var statsHeadline = content.Value<string>("headline") ?? "SUCCESS STORIES";
+    var statsTitle = content.Value<string>("title") ?? "Success story";
+    var stat1Number = content.Value<string>("stat1Number") ?? "";
+    var stat1Text = content.Value<string>("stat1Text") ?? "";
+    var stat2Number = content.Value<string>("stat2Number") ?? "";
+    var stat2Text = content.Value<string>("stat2Text") ?? "";
+    var stat3Number = content.Value<string>("stat3Number") ?? "";
+    var stat3Text = content.Value<string>("stat3Text") ?? "";
+    var statsImage = content.Value<IPublishedContent>("backgroundImage");
+    var statsImageUrl = statsImage?.Url() ?? "";
+    
+    <section class="stats-section">
+        <div class="container">
+            <h3>@statsHeadline</h3>
+            <h2>@statsTitle</h2>
+
+            <div class="stats-grid">
+                @if (!string.IsNullOrEmpty(stat1Number))
+                {
+                    <div class="stat-item">
+                        <h2>@stat1Number</h2>
+                        <p>@stat1Text</p>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(stat2Number))
+                {
+                    <div class="stat-item">
+                        <h2>@stat2Number</h2>
+                        <p>@stat2Text</p>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(stat3Number))
+                {
+                    <div class="stat-item">
+                        <h2>@stat3Number</h2>
+                        <p>@stat3Text</p>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(statsImageUrl))
+            {
+                <div class="stats-image">
+                    <img src="@statsImageUrl" alt="Success Story" />
+                </div>
+            }
+        </div>
+    </section>
+}
+        
+        @* Partners Section *@
+        if (content.ContentType.Alias == "partnersSectionElement")
+        {
+            var partnerLogos = content.Value<IEnumerable<IPublishedContent>>("partnerLogos");
+            
+            <section class="partners-section">
+                <div class="container">
+                    <div class="partners-logos">
+                        @if (partnerLogos != null && partnerLogos.Any())
+                        {
+                            foreach (var logo in partnerLogos)
+                            {
+                                <img src="@logo.Url()" alt="@logo.Name" />
+                            }
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+    }
+}

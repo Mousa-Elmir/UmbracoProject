@@ -1,0 +1,191 @@
+﻿@using Umbraco.Cms.Core.Models.Blocks
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var pageLayout = Model.Value<IEnumerable<BlockListItem>>("pageLayout");
+}
+
+@* Page Header *@
+<section class="page-header">
+    <div class="container">
+        <h1>@Model.Name</h1>
+    </div>
+</section>
+
+@* Dynamic Block List Sections *@
+@if (pageLayout != null && pageLayout.Any())
+{
+    foreach (var block in pageLayout)
+    {
+        var contentType = block.Content.ContentType.Alias;
+
+        switch (contentType)
+        {
+            case "cEOSectionElement":
+                <section class="ceo-section">
+                    <div class="container">
+                        <div class="ceo-image">
+                            @if (block.Content.HasValue("ceoImage"))
+                            {
+                                var ceoImage = block.Content.Value<IPublishedContent>("ceoImage");
+                                if (ceoImage != null)
+                                {
+                                    <img src="@ceoImage.Url()" alt="@block.Content.Value("ceoNameTitle")" />
+                                }
+                            }
+                        </div>
+                        <div class="ceo-content">
+                            @if (block.Content.HasValue("quoteText"))
+                            {
+                                <blockquote>"@block.Content.Value("quoteText")"</blockquote>
+                            }
+                            @if (block.Content.HasValue("paragraph1"))
+                            {
+                                <p>@block.Content.Value("paragraph1")</p>
+                            }
+                            @if (block.Content.HasValue("paragraph2"))
+                            {
+                                <p>@block.Content.Value("paragraph2")</p>
+                            }
+                            @if (block.Content.HasValue("paragraph3"))
+                            {
+                                <p>@block.Content.Value("paragraph3")</p>
+                            }
+                            @if (block.Content.HasValue("paragraph4"))
+                            {
+                                <p>@block.Content.Value("paragraph4")</p>
+                            }
+                            @if (block.Content.HasValue("ceoNameTitle"))
+                            {
+                                <p><strong>@block.Content.Value("ceoNameTitle")</strong></p>
+                            }
+                        </div>
+                    </div>
+                </section>
+                break;
+
+            case "reviewSectionElement":
+                <section class="review-section">
+                    <div class="container">
+                        <div class="review-content">
+                            @if (block.Content.HasValue("sectionLabel"))
+                            {
+                                <h3>@block.Content.Value("sectionLabel")</h3>
+                            }
+                            @if (block.Content.HasValue("headline"))
+                            {
+                                <h2>@Html.Raw(block.Content.Value("headline"))</h2>
+                            }
+                            @if (block.Content.HasValue("reviewText"))
+                            {
+                                <p>@block.Content.Value("reviewText")</p>
+                            }
+                            <div class="rating">★★★★★</div>
+                            @if (block.Content.HasValue("reviewerName"))
+                            {
+                                <p><strong>@block.Content.Value("reviewerName")</strong></p>
+                            }
+                            @if (block.Content.HasValue("reviewerCompany"))
+                            {
+                                <p>@block.Content.Value("reviewerCompany")</p>
+                            }
+                        </div>
+                        <div class="review-image">
+                            @if (block.Content.HasValue("reviewerImage"))
+                            {
+                                var reviewerImage = block.Content.Value<IPublishedContent>("reviewerImage");
+                                if (reviewerImage != null)
+                                {
+                                    <img src="@reviewerImage.Url()" alt="@block.Content.Value("reviewerName")" />
+                                }
+                            }
+                        </div>
+                    </div>
+                </section>
+                break;
+
+            case "teamSectionElement":
+                <section class="team-section">
+                    <div class="container">
+                        @if (block.Content.HasValue("subheading"))
+                        {
+                            <h3>@block.Content.Value("subheading")</h3>
+                        }
+                        @if (block.Content.HasValue("heading"))
+                        {
+                            <h2>@Html.Raw(block.Content.Value("heading"))</h2>
+                        }
+
+                        <div class="team-grid">
+                            @if (block.Content.HasValue("teamMembers"))
+                            {
+                                var teamMembers = block.Content.Value<IEnumerable<BlockListItem>>("teamMembers");
+                                if (teamMembers != null && teamMembers.Any())
+                                {
+                                    foreach (var member in teamMembers)
+                                    {
+                                        <div class="team-member">
+                                            @if (member.Content.HasValue("memberPhoto"))
+                                            {
+                                                var memberPhoto = member.Content.Value<IPublishedContent>("memberPhoto");
+                                                if (memberPhoto != null)
+                                                {
+                                                    var firstName = member.Content.Value<string>("firstName");
+                                                    var lastName = member.Content.Value<string>("lastName");
+                                                    <img src="@memberPhoto.Url()" alt="@firstName @lastName" />
+                                                }
+                                            }
+                                            @if (member.Content.HasValue("firstName") && member.Content.HasValue("lastName"))
+                                            {
+                                                <h4>@member.Content.Value("firstName") @member.Content.Value("lastName")</h4>
+                                            }
+                                            @if (member.Content.HasValue("memberPosition"))
+                                            {
+                                                <p>@member.Content.Value("memberPosition")</p>
+                                            }
+                                        </div>
+                                    }
+                                }
+                            }
+                        </div>
+                    </div>
+                </section>
+                break;
+
+            case "contactInfoSectionElement":
+                <section class="contact-cta">
+                    <div class="container">
+                        <div class="cta-image">
+                            @if (block.Content.HasValue("contactImage"))
+                            {
+                                var contactImage = block.Content.Value<IPublishedContent>("contactImage");
+                                if (contactImage != null)
+                                {
+                                    <img src="@contactImage.Url()" alt="Contact" />
+                                }
+                            }
+                        </div>
+                        <div class="cta-content">
+                            @if (block.Content.HasValue("heading"))
+                            {
+                                <h2>@Html.Raw(block.Content.Value("heading"))</h2>
+                            }
+                            @if (block.Content.HasValue("officeLocation"))
+                            {
+                                <p><strong>📍 Office location</strong><br />@block.Content.Value("officeLocation")</p>
+                            }
+                            @if (block.Content.HasValue("phoneNumber"))
+                            {
+                                <p><strong>📞 Phone number</strong><br />@block.Content.Value("phoneNumber")</p>
+                            }
+                            @if (block.Content.HasValue("emailAddress"))
+                            {
+                                <p><strong>📧 E-mail address</strong><br />@block.Content.Value("emailAddress")</p>
+                            }
+                        </div>
+                    </div>
+                </section>
+                break;
+        }
+    }
+}
