@@ -1,77 +1,98 @@
 ﻿@using Umbraco.Cms.Core.Models
-@using Umbraco.Cms.Core.Models.PublishedContent
+@using Umbraco.Cms.Core.Models.Blocks
+@using Umbraco.Extensions
 @inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
-
 @{
     Layout = "~/Views/Shared/_Layout.cshtml";
+    
+    // Get all child pages (services)
+    var services = Model.Children().Where(x => x.IsVisible());
+    
+    // Get page sections Block List
+    var pageSections = Model.Value<BlockListModel>("pageSections");
 }
-
-@* Page delen *@
+@* Page Header *@
 <section class="page-header">
     <div class="container">
-        <h1>Our Services</h1>
+        <h1>@Model.Name</h1>
     </div>
 </section>
-
-@* Service delen *@
+@* Services Section *@
 <section class="services-section">
     <div class="container">
         <div class="section-header">
-            <h2>We Provide The Solutions</h2>
-            <p>To Grow Your Business Faster</p>
+            @{
+    var servicesHeading = Model.Value<string>("servicesHeading") ?? "We Provide The Solutions";
+    var servicesSubheading = Model.Value<string>("servicesSubheading") ?? "To Grow Your Business Faster";
+}
+       <h2>@servicesHeading</h2>
+       <p>@servicesSubheading</p>
         </div>
-
         <div class="services-grid">
-            <div class="service-card">
-                <img src="/media/hq1pu4zc/riskmanagement.png" alt="Risk Management" />
-                <h3>Risk Management</h3>
-                <p>Dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non</p>
-            </div>
-
-            <div class="service-card">
-                <img src="/media/hi0n5vbv/bonds.png" alt="Bonds & Commodities" />
-                <h3>Bonds & Commodities</h3>
-                <p>Dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non</p>
-            </div>
-
-            <div class="service-card">
-                <img src="/media/wgup4yic/assurance.png" alt="Assurance & Audits" />
-                <h3>Assurance & Audits</h3>
-                <p>Dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non</p>
-            </div>
-
-            <div class="service-card">
-                <img src="/media/5jyck5dg/tax.png" alt="Tax and Trusts" />
-                <h3>Tax and Trusts</h3>
-                <p>Dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non</p>
-            </div>
-
-            <div class="service-card">
-                <img src="/media/d5yf500n/fininacial.png" alt="Financial Advisor" />
-                <h3>Financial Advisor</h3>
-                <p>Dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non</p>
-            </div>
-
-            <div class="service-card">
-                <img src="/media/4isbwdx3/static.png" alt="Statistic Advisors" />
-                <h3>Statistic Advisors</h3>
-                <p>Dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non</p>
-            </div>
+            @foreach (var service in services)
+            {
+                var pageTitle = service.Value<string>("pageTitle") ?? service.Name;
+                var preamble = service.Value<string>("preamble") ?? "";
+                var thumbnailImage = service.Value<IPublishedContent>("thumbnailImage");
+                var imageUrl = thumbnailImage?.Url() ?? "";
+                
+                <a href="/services/risk-management/" class="service-card" style="text-decoration: none; color: inherit;">
+                    @if (!string.IsNullOrEmpty(imageUrl))
+                    {
+                        <img src="@imageUrl" alt="@pageTitle" />
+                    }
+                    <h3>@pageTitle</h3>
+                    <p>@preamble</p>
+                </a>
+            }
         </div>
     </div>
 </section>
-
-@* Kontakt sektionen *@
-<section class="contact-cta">
-    <div class="container">
-        <div class="cta-image">
-            <img src="/media/thzdhysb/happyguy.png" alt="Contact" />
-        </div>
-        <div class="cta-content">
-            <h2>Let us know about<br />your next project</h2>
-            <p><strong>📍 Office location</strong><br />Klarabergsviadukten 90, 111 64 Stockholm</p>
-            <p><strong>📞 Phone number</strong><br />+46 8 123 456 75</p>
-            <p><strong>📧 E-mail address</strong><br />sales@onatrix.com</p>
-        </div>
-    </div>
-</section>
+@* Block List Sections *@
+@if (pageSections != null && pageSections.Any())
+{
+    foreach (var block in pageSections)
+    {
+        var content = block.Content;
+        
+        @* Contact Info Section *@
+        if (content.ContentType.Alias == "contactInfoSectionElement")
+        {
+            var heading = content.Value<string>("heading") ?? "";
+            var officeLocation = content.Value<string>("officeLocation") ?? "";
+            var phoneNumber = content.Value<string>("phoneNumber") ?? "";
+            var emailAddress = content.Value<string>("emailAddress") ?? "";
+            var contactImage = content.Value<IPublishedContent>("contactImage");
+            var contactImageUrl = contactImage?.Url() ?? "";
+            
+            <section class="contact-cta">
+                <div class="container">
+                    <div class="cta-image">
+                        @if (!string.IsNullOrEmpty(contactImageUrl))
+                        {
+                            <img src="@contactImageUrl" alt="Contact" />
+                        }
+                    </div>
+                    <div class="cta-content">
+                        @if (!string.IsNullOrEmpty(heading))
+                        {
+                            <h2>@Html.Raw(heading)</h2>
+                        }
+                        @if (!string.IsNullOrEmpty(officeLocation))
+                        {
+                            <p><strong>📍 Office location</strong><br />@officeLocation</p>
+                        }
+                        @if (!string.IsNullOrEmpty(phoneNumber))
+                        {
+                            <p><strong>📞 Phone number</strong><br />@phoneNumber</p>
+                        }
+                        @if (!string.IsNullOrEmpty(emailAddress))
+                        {
+                            <p><strong>📧 E-mail address</strong><br />@emailAddress</p>
+                        }
+                    </div>
+                </div>
+            </section>
+        }
+    }
+}
